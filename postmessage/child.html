@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Child Window</title>
+    <style>
+      body {
+        font-family: sans-serif;
+        background: #fffbe6;
+        padding: 20px;
+        text-align: center;
+      }
+      .message-box {
+        font-size: 1.2rem;
+        font-weight: bold;
+        color: #d46b08;
+        margin: 20px 0;
+      }
+      button {
+        background: #d46b08;
+        color: white;
+        border: none;
+        padding: 8px 16px;
+        border-radius: 4px;
+        cursor: pointer;
+      }
+    </style>
+  </head>
+  <body>
+    <h2>I am the Child (Iframe)</h2>
+    <p>I am waiting for a message from the Parent...</p>
+
+    <div id="display" class="message-box">No messages yet.</div>
+
+    <button onclick="replyToParent()">Reply "Got it!"</button>
+
+    <script>
+      const display = document.getElementById("display");
+
+      // 1. RECEIVING data from Parent
+      window.addEventListener("message", (event) => {
+        let eventMessage;
+        try {
+          eventMessage = JSON.parse(event.data);
+        } catch (error) {
+          console.error("Caught error", error);
+          eventMessage = "";
+        }
+
+        if (eventMessage.type === "POST_MESSAGE") {
+          display.innerText = eventMessage.message;
+        }
+      });
+
+      // 2. SENDING data back to Parent
+      function replyToParent() {
+        // window.parent references the page embedding this iframe
+        window.parent.postMessage(
+          JSON.stringify({
+            type: "POST_MESSAGE",
+            message: "Got your message, Parent!",
+          }),
+          "*"
+        );
+      }
+    </script>
+  </body>
+</html>

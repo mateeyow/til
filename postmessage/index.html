@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Parent Window | postMessage Demo</title>
+    <style>
+      body {
+        font-family: sans-serif;
+        padding: 20px;
+        background: #f0f0f0;
+      }
+      .container {
+        max-width: 600px;
+        margin: 0 auto;
+        background: white;
+        padding: 20px;
+        border-radius: 8px;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+      }
+      iframe {
+        width: 100%;
+        height: 300px;
+        border: 2px solid #333;
+        border-radius: 4px;
+        margin-top: 20px;
+      }
+      .log {
+        background: #eee;
+        padding: 10px;
+        border-radius: 4px;
+        font-family: monospace;
+        min-height: 50px;
+      }
+      button {
+        background: #0070f3;
+        color: white;
+        border: none;
+        padding: 10px 20px;
+        border-radius: 4px;
+        cursor: pointer;
+      }
+      button:hover {
+        background: #0051a2;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>Parent Window</h1>
+      <p>Type a message to send down to the iframe:</p>
+      <input
+        type="text"
+        id="msgInput"
+        placeholder="Hello Iframe!"
+        style="padding: 8px; width: 60%"
+      />
+      <button onclick="sendToChild()">Send Message</button>
+
+      <h3>Log:</h3>
+      <div id="parentLog" class="log">Waiting for reply...</div>
+
+      <iframe id="childFrame" src="child.html"></iframe>
+    </div>
+
+    <script>
+      const childFrame = document.getElementById("childFrame");
+      const parentLog = document.getElementById("parentLog");
+
+      function sendToChild() {
+        const text = document.getElementById("msgInput").value;
+        // In production, replace '*' with the specific child URL for security
+        childFrame.contentWindow.postMessage(
+          JSON.stringify({ type: "POST_MESSAGE", message: text }),
+          "*"
+        );
+      }
+
+      window.addEventListener("message", (event) => {
+        let eventMessage;
+        try {
+          eventMessage = JSON.parse(event.data);
+
+          if (eventMessage.type === "POST_MESSAGE") {
+            parentLog.innerText = `Received from Child: "${eventMessage.message}"`;
+            parentLog.style.background = "#d4edda";
+          }
+        } catch (error) {
+          console.error("Caught error", error);
+        }
+      });
+    </script>
+  </body>
+</html>
