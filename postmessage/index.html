@@ -69,14 +69,18 @@
 
       function sendToChild() {
         const text = document.getElementById("msgInput").value;
-        // In production, replace '*' with the specific child URL for security
         childFrame.contentWindow.postMessage(
           JSON.stringify({ type: "POST_MESSAGE", message: text }),
-          "*"
+          window.location.origin
         );
       }
 
       window.addEventListener("message", (event) => {
+        // Verify origin for security
+        if (event.origin !== window.location.origin) {
+          return;
+        }
+
         let eventMessage;
         try {
           eventMessage = JSON.parse(event.data);
